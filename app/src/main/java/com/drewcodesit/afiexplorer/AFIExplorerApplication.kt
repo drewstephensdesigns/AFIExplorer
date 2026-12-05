@@ -22,9 +22,7 @@ class AFIExplorerApplication : Application() {
         applyTheme()
     }
 
-    /**
-     * Applies the App's Theme from sharedPrefs
-     */
+    // Applies the App's Theme from sharedPrefs
     private fun applyTheme() {
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this)
         val modeNight = sharedPreferences.getInt(getString(R.string.pref_key_mode_night), AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)

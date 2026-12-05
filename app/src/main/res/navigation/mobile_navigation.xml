@@ -15,7 +15,18 @@
         android:id="@+id/navigation_browse"
         android:name="com.drewcodesit.afiexplorer.ui.browse.BrowseFragment"
         android:label="@string/app_home"
-        tools:layout="@layout/fragment_browse" />
+        tools:layout="@layout/fragment_browse">
+        <action
+            android:id="@+id/action_browse_to_search"
+            app:destination="@id/searchFragment" />
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/searchFragment"
+        android:name="com.drewcodesit.afiexplorer.ui.search.SearchFragment"
+        android:label="Search"
+        tools:layout="@layout/fragment_search" />
 
     <!-- Saved Publications Screen -->
     <fragment

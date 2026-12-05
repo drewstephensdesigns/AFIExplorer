@@ -24,33 +24,32 @@ import com.drewcodesit.afiexplorer.R
 import com.drewcodesit.afiexplorer.database.FavoriteDatabase
 import com.drewcodesit.afiexplorer.database.FavoriteEntity
 import com.drewcodesit.afiexplorer.databinding.FragmentLibraryBinding
-import com.drewcodesit.afiexplorer.ui.browse.BrowseViewModel
-import com.drewcodesit.afiexplorer.ui.easterEgg.Branch
-import com.drewcodesit.afiexplorer.ui.easterEgg.BranchManager
 import com.drewcodesit.afiexplorer.utils.Config
 import com.drewcodesit.afiexplorer.utils.Config.deleteFavorite
 import com.drewcodesit.afiexplorer.utils.Config.downloadPublication
 import com.drewcodesit.afiexplorer.utils.Config.save
 import com.drewcodesit.afiexplorer.utils.Config.sharePublication
-import com.drewcodesit.afiexplorer.utils.Config.toPubs
-import com.drewcodesit.afiexplorer.utils.filter.ActionsBottomSheet
 import com.drewcodesit.afiexplorer.utils.objects.LibraryPrefs
 import com.drewcodesit.afiexplorer.utils.objects.LibrarySortMode
-import com.drewcodesit.afiexplorer.utils.filter.SortActionsBottomSheet
+import com.drewcodesit.afiexplorer.utils.objects.PDFStore
+import com.drewcodesit.afiexplorer.utils.objects.isOnline
+import com.drewcodesit.afiexplorer.utils.sheet.BottomSheetUserActions
+import com.drewcodesit.afiexplorer.utils.sheet.SheetAction
+import com.drewcodesit.afiexplorer.utils.sheet.SheetMenu
 import com.drewcodesit.afiexplorer.utils.toast.ToastType
-import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 
 class LibraryFragment : Fragment() {
 
     private var _binding: FragmentLibraryBinding? = null
     private var favesAdapter: LibraryAdapter? = null
+    private var currentSortMode: LibrarySortMode? = null
 
     // This property is only valid between onCreateView and
     // onDestroyView.
     private val binding get() = _binding!!
 
-    private lateinit var branchManager: BranchManager
+    private val pdfStore by lazy { PDFStore(requireContext().applicationContext) }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -66,27 +65,24 @@ class LibraryFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        branchManager = BranchManager(requireContext())
 
-        applyBranchUI(branchManager.getBranch())
-
-        binding.emptyFavesInfoImg.setOnLongClickListener {
-            val newBranch = branchManager.toggleBranch()
-            applyBranchUI(newBranch)
-            showBranchToast(newBranch)
-            true
+        childFragmentManager.setFragmentResultListener(
+            BottomSheetUserActions.REQUEST_KEY,
+            viewLifecycleOwner
+        ) {_,bundle ->
+            BottomSheetUserActions.parseResult(bundle)?.let { onSheetResult(it) }
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED){
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
                 LibraryPrefs.sortModeFlow(requireContext()).collect { mode ->
+                    currentSortMode = mode
                     applySort(mode)
                 }
             }
         }
 
-        binding.fabFilter.setOnClickListener { showSortActionsBottomSheet() }
-
+        binding.fabFilter.setOnClickListener { showListActions() }
     }
 
     // Controls sorting method
@@ -116,11 +112,17 @@ class LibraryFragment : Fragment() {
         val dao = FavoriteDatabase.getDatabase(requireContext()).favoriteDAO()
         val favorites = dao?.getFavoriteData()?.toMutableList() ?: mutableListOf()
 
+        when (currentSortMode) {
+            LibrarySortMode.TITLE -> favorites.sortBy { it.pubTitle }
+            LibrarySortMode.NUMBER -> favorites.sortBy { it.pubNumber }
+            null -> Unit
+        }
+
         favesAdapter = LibraryAdapter(
             requireContext(),
             favorites,
             onSelectItemClick = { entity -> openFavorite(entity) },
-            onLibraryActionsClick = { entity -> showActionsBottomSheetForFavorite(entity)}
+            onLibraryActionsClick = { entity -> showFavoriteActions(entity) }
         )
         binding.rvFavorites.adapter = favesAdapter
 
@@ -137,9 +139,14 @@ class LibraryFragment : Fragment() {
     }
 
     // Opens document from the Favorites Screen
-    // If PDF Reader installed the doc will open natively
-    // Else falls back to the PDFViewer Activity
+    // Online: opens the live URL (and refreshes the offline copy in the background)
+    // Offline: opens the saved copy, or tells the user it isn't saved yet
     private fun openFavorite(favorite: FavoriteEntity) {
+        if (!isOnline(requireContext())) {
+            openOffline(favorite)
+            return
+        }
+
         try {
             val intent = Intent(Intent.ACTION_VIEW)
             intent.setDataAndType(favorite.pubDocumentUrl.toUri(), "application/pdf")
@@ -149,136 +156,124 @@ class LibraryFragment : Fragment() {
             val customTabsIntent = builder.build()
             customTabsIntent.launchUrl(requireContext(), favorite.pubDocumentUrl.toUri())
         }
+
+        // Keep the offline copy current (also backfills favorites saved before offline support)
+        viewLifecycleOwner.lifecycleScope.launch {
+            pdfStore.download(favorite.id, favorite.pubDocumentUrl)
+        }
+    }
+
+    private fun openOffline(favorite: FavoriteEntity) {
+        if (!pdfStore.exists(favorite.id)) {
+            Config.showToast(
+                requireContext(),
+                getString(R.string.pub_favorite_not_downloaded),
+                ToastType.ERROR,
+                null
+            )
+            return
+        }
+
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(pdfStore.uriFor(favorite.id), "application/pdf")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            })
+        } catch (e: ActivityNotFoundException) {
+            Config.showToast(
+                requireContext(),
+                getString(R.string.pub_no_pdf_viewer),
+                ToastType.ERROR,
+                null
+            )
+        }
     }
 
     // Displays an actions bottom sheet for a selected favorite publication.
-    // This bottom sheet provides context-specific actions for a favorite item.
-    // Since the item is already marked as a favorite, the "Save" action is hidden
-    // and the "Delete" action is always shown.
-    private fun showActionsBottomSheetForFavorite(entity: FavoriteEntity) {
+    private fun showFavoriteActions(entity: FavoriteEntity) {
+        BottomSheetUserActions.show(
+            fragmentManager = childFragmentManager,
+            menu = SheetMenu.SAVED_PUBLICATION,
+            title = entity.pubNumber,
+            subtitle = entity.pubTitle,
+            itemId = entity.id
+        )
+    }
 
-        // Favorites ALWAYS show delete
-        val sheet = ActionsBottomSheet(
-            publications = entity.toPubs(),   // Need a conversion (see below)
-            config = ActionsBottomSheet.ActionConfig(
-                showSave = false,
-                showDelete = true,
-                showDownload = true
+    // Sort and bulk actions for the list
+    private fun showListActions() {
+        val hasItems = (favesAdapter?.itemCount ?: 0) > 0
+        BottomSheetUserActions.show(
+            fragmentManager = childFragmentManager,
+            menu = SheetMenu.SAVED_LIST,
+            disabled = if (hasItems) emptySet() else setOf(SheetAction.DELETE_ALL)
+        )
+    }
+
+    private fun onSheetResult(result: BottomSheetUserActions.Result) {
+        when (result.action) {
+            SheetAction.SORT_TITLE -> setSortMode(LibrarySortMode.TITLE)
+            SheetAction.SORT_NUMBER -> setSortMode(LibrarySortMode.NUMBER)
+            SheetAction.DELETE_ALL -> deleteAllFavorites()
+
+            SheetAction.COPY_URL,
+            SheetAction.SHARE,
+            SheetAction.DOWNLOAD,
+            SheetAction.DELETE -> {
+                val entity = FavoriteDatabase.getDatabase(requireContext())
+                    .favoriteDAO()
+                    ?.getFavoriteData()
+                    ?.firstOrNull { it.id == result.itemId }
+                    ?: return
+                handleFavoriteAction(result.action, entity)
+            }
+
+            // Not offered on the Library screen
+            SheetAction.SAVE -> Unit
+        }
+    }
+
+    private fun setSortMode(mode: LibrarySortMode) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            LibraryPrefs.setSortMode(requireContext(), mode)
+        }
+    }
+
+    private fun handleFavoriteAction(action: SheetAction, entity: FavoriteEntity) {
+        val context = requireContext()
+        when (action) {
+            SheetAction.COPY_URL -> save(context, entity.pubDocumentUrl)
+            SheetAction.SHARE -> sharePublication(context, entity.pubDocumentUrl)
+            SheetAction.DOWNLOAD -> downloadPublication(
+                context,
+                entity.pubDocumentUrl,
+                entity.pubNumber,
+                entity.pubTitle
             )
-        ) { action ->
-            when (action) {
-                is ActionsBottomSheet.Action.Save -> {
-                    BrowseViewModel(requireActivity().application).saveFavorite(entity)
-                }
-
-                is ActionsBottomSheet.Action.CopyURL -> {
-                    save(requireContext(), entity.pubDocumentUrl)
-                }
-
-                is ActionsBottomSheet.Action.Share -> {
-                    sharePublication(requireContext(), entity.pubDocumentUrl)
-                }
-
-                is ActionsBottomSheet.Action.Delete -> {
-                    deleteFavorite(requireContext(), entity)
-                    fetchFaves()
-                }
-
-                is ActionsBottomSheet.Action.Download -> {
-                    downloadPublication(
-                        requireContext(),
-                        entity.pubDocumentUrl,
-                        entity.pubNumber,
-                        entity.pubTitle
-                    )
-                }
+            SheetAction.DELETE -> {
+                deleteFavorite(context, entity)
+                pdfStore.delete(entity.id)
+                fetchFaves()
             }
-        }
-
-        sheet.show(childFragmentManager, "ActionsSheet")
-    }
-
-    // Displays a sorting and bulk-action bottom sheet for the favorites list.
-    // This bottom sheet allows the user to:
-    // - Sort favorites alphabetically by title.
-    // - Sort favorites numerically by publication number.
-    // - Delete all favorites at once.
-    private fun showSortActionsBottomSheet() {
-        val hasItems = favesAdapter?.itemCount?.let { it > 0 } == true
-
-        SortActionsBottomSheet(
-            hasItems = hasItems,
-            listener = object : SortActionsBottomSheet.SortActionListener {
-
-                // Allows user to sort saved publications by the title of the pub
-                // Example: Airlift and Special Missions Aircraft Maintenance will sort higher
-                // than Sustaining Airfield Pavement at Enduring Contingency Locations
-                override fun onSortByTitle() {
-                    viewLifecycleOwner.lifecycleScope.launch {
-                        LibraryPrefs.setSortMode(
-                            requireContext(),
-                            LibrarySortMode.TITLE
-                        )
-                    }
-                }
-
-                override fun onSortByNumber() {
-                    viewLifecycleOwner.lifecycleScope.launch {
-                        LibraryPrefs.setSortMode(
-                            requireContext(),
-                            LibrarySortMode.NUMBER
-                        )
-                    }
-                }
-
-                override fun onDeleteAll() {
-                    FavoriteDatabase
-                        .getDatabase(requireContext())
-                        .favoriteDAO()
-                        ?.deleteAll()
-
-                    fetchFaves()
-
-                    Config.showToast(
-                        requireContext(),
-                        "All favorites deleted",
-                        ToastType.INFO,
-                        AppCompatResources.getDrawable(requireContext(), R.drawable.ic_error)
-                    )
-                }
-            }
-        ).show(childFragmentManager, "SortActionBottomSheet")
-    }
-
-    // Easter Egg
-    private fun applyBranchUI(branch: Branch) {
-        when (branch) {
-            Branch.DEFAULT ->{
-                binding.emptyFavesInfoImg.setImageResource(R.drawable.baseline_bookmark)
-                binding.emptyFavesInfoText.text = getString(R.string.no_results_found_db)
-            }
-
-            Branch.AIR_FORCE -> {
-                binding.emptyFavesInfoImg.setImageResource(R.drawable.air_force_logo)
-                binding.emptyFavesInfoText.text = getString(R.string.no_results_found_airman)
-            }
-
-            Branch.SPACE_FORCE -> {
-                binding.emptyFavesInfoImg.setImageResource(R.drawable.space_force_logo)
-                binding.emptyFavesInfoText.text = getString(R.string.no_results_found_guardian)
-            }
+            else -> Unit
         }
     }
 
-    private fun showBranchToast(branch: Branch) {
-        if (branch == Branch.DEFAULT) return
+    private fun deleteAllFavorites() {
+        FavoriteDatabase
+            .getDatabase(requireContext())
+            .favoriteDAO()
+            ?.deleteAll()
 
-        val message = when (branch) {
-            Branch.AIR_FORCE -> "Switched to Air Force mode 🇺🇸"
-            Branch.SPACE_FORCE -> "Switched to Space Force mode 🚀"
-        }
+        pdfStore.deleteAll()
+        fetchFaves()
 
-        Snackbar.make(binding.root, message, Snackbar.LENGTH_SHORT).show()
+        Config.showToast(
+            requireContext(),
+            "All favorites deleted",
+            ToastType.INFO,
+            AppCompatResources.getDrawable(requireContext(), R.drawable.ic_error)
+        )
     }
 
     override fun onDestroyView() {

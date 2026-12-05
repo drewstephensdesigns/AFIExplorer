@@ -14,11 +14,10 @@
     <dimen name="textview_medium_text">13sp</dimen>
 
     <!-- Margins -->
-    <dimen name="xsmall_margin">8dp</dimen>
+
     <dimen name="small_margin">10dp</dimen>
     <dimen name="medium_margin">16dp</dimen>
-    <dimen name="large_margin">24dp</dimen>
-    <dimen name="xlarge_margin">30dp</dimen>
-    <dimen name="mtrl_bottom_nav_item_max_width">96dp</dimen>
-    <dimen name="mtrl_bottom_nav_item_min_width">64dp</dimen>
+
+
+
 </resources>

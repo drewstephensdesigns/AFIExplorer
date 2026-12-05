@@ -35,8 +35,6 @@
     <string name="no_results_found_airman">No favorites yet, Airman! \n Add publications from the \n home screen to view later."</string>
     <string name="no_results_found_guardian">No favorites yet, Guardian! \n Add publications from the \n home screen to view later."</string>
 
-
-
     <string name="bottom_sheet_dialog_hint">Use the options below to manage your frequent publications.</string>
 
     <string name="pub_restricted">Restricted, see E-Pubs for official source</string>
@@ -47,6 +45,11 @@
     <string name="sort_title">Sort by Publication Title</string>
     <string name="sort_number">Sort by Publication Number</string>
     <string name="delete_everything">Delete All Publications from Database</string>
+
+    <!-- Search, Recent, and Trending Screen -->
+    <string name="recent_searches_title">Recent Search Terms</string>
+    <string name="trending_title">Trending Terms</string>
+
     <!-- Shared Preference Keys-->
     <string name="pref_key_mode_night">PREF_MODE_NIGHT</string>
 
@@ -103,8 +106,8 @@
     <!-- Not used if Featured Screen gets deleted -->
 
     <string name="feedback_header">Send Feedback</string>
-    <string name="epubs_summary">E-Publishing Website</string>
-    <string name="epubs_url" translatable="false">https://www.e-publishing.af.mil/product-index/</string>
+
+
 
     <!-- Content Descriptions -->
     <string name="cd_vertical_menu">Vertical menu</string>
@@ -114,8 +117,20 @@
     <string name="certified_date_placeholder">Certified Current: %s</string>
 
     <string name="floating_action_button_search">Transitions into search bar and filter</string>
-    <string name="trending_search_text">Trending Search Terms</string>
+
     <string name="cd_cancel_button">Cancel</string>
+
+    <string name="reset_filter_button">Reset</string>
+    <string name="heading_label_source">Source</string>
+
+    <string name="spinner_label_department">Department</string>
+    <string name="spinner_label_majcom">MAJCOM</string>
+    <string name="spinner_label_bases">Base</string>
+    <string name="button_label_apply">Apply</string>
+
+    <string name="pub_not_saved_offline">Not saved for offline use. Favorite it while online to read it offline.</string>
+    <string name="pub_no_pdf_viewer">No PDF viewer found on this device.</string>
+    <string name="pub_favorite_not_downloaded">This favorite isn\'t saved for offline use yet. Open it once while online to save it.</string>
 
     <!-- Large Language Model -->
 </resources>

@@ -25,8 +25,11 @@ import es.dmoral.toasty.Toasty
 
 object Config {
 
-    // Base API
+    // Departmental & MAJCOM API
     const val BASE_URL = "https://afiexplorer.drewstephensdesigns.workers.dev/v2/"
+
+    // Bases API
+    const val AFB_URL = "https://afi-explorer-api-bases.drewstephensdesigns.workers.dev/v2/"
 
     // Featured Pubs
     const val FEATURED_PUBS_URL = "https://drewstephensdesigns.github.io/AFIExplorer/Featured/"

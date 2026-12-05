@@ -55,10 +55,4 @@ data class Pubs(
         return displayFormatter.format(Date(millis))
     }
 
-    //Formatted Guidance Memorandum Date for UI
-    fun getGMDate(): String {
-        val millis = gmDateMillis()
-        if (millis == 0L) return "N/A"
-        return gmFormatter.format(Date(millis))
-    }
 }

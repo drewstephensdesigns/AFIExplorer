@@ -6,7 +6,7 @@
 package com.drewcodesit.afiexplorer.utils.objects
 
 object PublicationEndpoints {
-    val ALL_PATHS = listOf(
+    val BASES_PATHS = listOf(
         "bases/altus-afb",
         "bases/arnold-afb",
         "bases/aviano-ab",
@@ -85,7 +85,10 @@ object PublicationEndpoints {
         "bases/vance-afb",
         "bases/whiteman-afb",
         "bases/wrightpatterson-afb",
-        "bases/yokota-ab",
+        "bases/yokota-ab"
+    )
+
+    val HQ_PATHS = listOf(
         "air-force/departmental",
         "air-national-guard/air-national-guard",
         "major-commands/air-combat-command",

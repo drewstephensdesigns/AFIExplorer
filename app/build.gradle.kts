@@ -136,6 +136,8 @@ dependencies {
     implementation(libs.appcompat)
     implementation(libs.material)
     implementation(libs.constraintlayout)
+    implementation(libs.pdfbox.android)
+    implementation(libs.pdfbox.android)
     implementation(libs.recyclerview)
     implementation(libs.preference.ktx)
     implementation(libs.browser)

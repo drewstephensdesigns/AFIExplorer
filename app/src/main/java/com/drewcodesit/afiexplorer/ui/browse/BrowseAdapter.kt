@@ -16,10 +16,11 @@ import com.drewcodesit.afiexplorer.R
 import com.drewcodesit.afiexplorer.database.FavoriteEntity
 import com.drewcodesit.afiexplorer.databinding.BrowseItemsViewBinding
 import com.drewcodesit.afiexplorer.models.Pubs
+import com.drewcodesit.afiexplorer.utils.objects.PubCategory
 
 class BrowseAdapter(
-    private val listener: MainClickListener,
-    private val actionsListener: MoreActionsListener
+    private val onPubClick: (Pubs) -> Unit,
+    private val onMoreClick: (Pubs) -> Unit,
 ) : ListAdapter<Pubs, BrowseAdapter.BrowseVH>(PubsDiffCallback()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BrowseVH {
@@ -40,29 +41,11 @@ class BrowseAdapter(
                 pubCertDate.text = itemView.context.getString(R.string.certified_date_placeholder, pubs.getCertDate())
 
                 categoryIndicator.setBackgroundColor(
-                    getCategoryColor(root.context, pubs.pubNumber.orEmpty())
+                    ContextCompat.getColor(root.context, PubCategory.fromPubNumber(pubs.pubNumber!!).colorRes)
                 )
-
-                optionsContainer.setOnClickListener {
-                    actionsListener.onMoreActionsClickListener(
-                        pubs,
-                        FavoriteEntity(
-                            pubs.pubID,
-                            pubs.pubNumber.orEmpty(),
-                            pubs.pubTitle.orEmpty(),
-                            pubs.pubDocumentUrl.orEmpty(),
-                        )
-                    )
-                }
-                itemView.setOnClickListener { listener.onMainPubsClickListener(pubs) }
+                optionsContainer.setOnClickListener { onMoreClick(pubs) }
+                itemView.setOnClickListener { onPubClick(pubs) }
             }
-        }
-
-        private fun getCategoryColor(context: Context, pubNumber: String): Int {
-            val colorRes = CATEGORY_COLORS.entries
-                .firstOrNull { pubNumber.startsWith(it.key) }
-                ?.value ?: R.color.cat_other
-            return ContextCompat.getColor(context, colorRes)
         }
     }
 
@@ -73,32 +56,5 @@ class BrowseAdapter(
         override fun areContentsTheSame(oldItem: Pubs, newItem: Pubs): Boolean {
             return oldItem == newItem
         }
-    }
-
-    interface MainClickListener { fun onMainPubsClickListener(pubs: Pubs) }
-    interface MoreActionsListener { fun onMoreActionsClickListener(pubs: Pubs, fEntity: FavoriteEntity) }
-
-    companion object {
-        private val CATEGORY_COLORS = mapOf(
-            "DAFMAN"            to R.color.cat_dafman,
-            "AFMAN"             to R.color.cat_dafman,
-            "AFMD"              to R.color.cat_afmd,
-            "DAFI"              to R.color.cat_dafi,
-            "AFI"               to R.color.cat_dafi,
-            "CFETP"             to R.color.cat_cfetp,
-            "AFJQS"             to R.color.cat_afjqs,
-            "STARCOM"           to R.color.cat_starcom,
-            "DOD"               to R.color.cat_dod,
-            "SPFI"              to R.color.cat_spfi,
-            "AFSOC"             to R.color.cat_afsoc,
-            "AFGSC"             to R.color.cat_afgsc,
-            "AFRC"              to R.color.cat_afrc,
-            "AETC"              to R.color.cat_aetc,
-            "PACAF"             to R.color.cat_pacaf,
-            "USAFE-AFAFRICA"    to R.color.cat_usafe,
-            "AMC"               to R.color.cat_amc,
-            "ACC"               to R.color.cat_acc,
-            "ANG"               to R.color.cat_ang,
-        )
     }
 }

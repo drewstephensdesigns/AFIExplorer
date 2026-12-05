@@ -15,8 +15,8 @@ import com.drewcodesit.afiexplorer.utils.Config
 
 @Database(
     entities = [FavoriteEntity::class, PubUpdateEntity::class],
-    version = 10,
-    autoMigrations = [AutoMigration (from = 9, to = 10)],
+    version = 11,
+    autoMigrations = [AutoMigration (from = 10, to = 11)],
     exportSchema = true
 )
 

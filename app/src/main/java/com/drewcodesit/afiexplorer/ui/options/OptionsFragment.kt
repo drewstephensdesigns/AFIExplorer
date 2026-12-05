@@ -21,7 +21,7 @@ import androidx.fragment.app.Fragment
 import androidx.preference.PreferenceManager
 import com.drewcodesit.afiexplorer.R
 import com.drewcodesit.afiexplorer.databinding.FragmentOptionsBinding
-import com.drewcodesit.afiexplorer.utils.filter.Filters
+import com.drewcodesit.afiexplorer.utils.filter.FilterCatalog
 import com.drewcodesit.afiexplorer.utils.Config
 import com.drewcodesit.afiexplorer.utils.Config.getDBVersion
 import com.google.android.gms.oss.licenses.v2.OssLicensesMenuActivity
@@ -233,7 +233,7 @@ class OptionsFragment : Fragment() {
 
     // Allow user to set a default filter
     private fun setDefaultFilter() {
-        val allFilters = Filters.externalOrg + Filters.organizations + Filters.commands + Filters.bases
+        val allFilters = FilterCatalog.departments + FilterCatalog.commands + FilterCatalog.bases
         val displayOptions = mutableListOf("None (Show All)") + allFilters.map { it.displayName }
 
         OptionSheet().show(requireContext()) {

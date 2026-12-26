@@ -1,4 +1,13 @@
-# Feature Request: [Brief Description]
+
+---
+name: Feature Request
+about: Suggest a new feature for AFI Explorer
+title: "[FEATURE] "
+labels: feature, needs-triage
+assignees: ''
+---
+
+# Feature Request
 
 ## Overview
 What is being requested?
@@ -7,7 +16,7 @@ What is being requested?
 What problem does this solve for the user?
 
 ## Expected Behavior
-What should happen after this feature is implemented?
+What should happen after implementation?
 
 ## Proposed Corrective Action
 How will we implement this?
@@ -19,7 +28,7 @@ How will we implement this?
 - [ ] Verify no existing features break
 
 ## Acceptance Criteria
-What must be true before this issue is considered complete?
+What must be true before this issue is complete?
 
 - [ ] Feature works as intended
 - [ ] UI follows Material Design conventions
@@ -33,4 +42,4 @@ Affected components, classes, APIs, database, etc.
 How will this be tested?
 
 ## Resolution
-What was changed to resolve this issue?
+What was changed to resolve the issue?

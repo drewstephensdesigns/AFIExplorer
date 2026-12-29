@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  ~ // Copyright (c) 2021 Andrew Stephens. All rights reserved.
+  ~ // Licensed under the MIT License. See LICENSE file in the project root for full license information.
+  -->
+
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="20dp"
+    android:paddingTop="4dp"
+    android:paddingEnd="20dp"
+    android:paddingBottom="16dp">
+
+    <LinearLayout
+        android:id="@+id/header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <!-- Accent Block -->
+        <View
+            android:layout_width="48dp"
+            android:layout_height="6dp"
+            android:layout_gravity="center"
+            android:layout_marginBottom="12dp"
+            android:alpha="0.4"
+            android:background="?attr/colorOutline" />
+
+        <!-- Pub Number -->
+        <TextView
+            android:id="@+id/sheetTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="@style/TextAppearance.Material3.TitleMedium.Emphasized"
+            android:textColor="?attr/colorOnSurface"
+            android:fontFamily="@font/roboto"
+            android:gravity="center"
+            tools:text="AFMAN11-421_AFSOCSUP"/>
+
+        <!-- Pub Title -->
+        <TextView
+            android:id="@+id/sheetSubtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            style="@style/TextAppearance.Material3.TitleSmall"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:fontFamily="@font/noto_sans"
+            android:visibility="gone"
+            android:gravity="center"
+            tools:text="AFMAN11-421_AFSOCSUP"/>
+
+        <!-- Last Action / Shown on Home Screen -->
+        <TextView
+            android:id="@+id/sheetDetail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            style="@style/TextAppearance.Material3.BodySmall.Emphasized"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:visibility="gone"
+            android:gravity="center"
+            android:fontFamily="@font/roboto"
+            tools:text="Last Action: Rewrite 2026 Nov 19"/>
+    </LinearLayout>
+
+    <!-- Separation Line -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginBottom="12dp"
+        android:alpha="0.4"
+        android:background="?attr/colorOutline" />
+
+    <!-- Action Buttons -->
+    <LinearLayout
+        android:id="@+id/actionList"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical" />
+
+</LinearLayout>

@@ -5,9 +5,15 @@
 
 package com.drewcodesit.afiexplorer.ui.options
 
-data class OptionsItems(
-    val id: Int,
-    val title: String,
-    val iconRes: Int,
-    val onClick: () -> Unit
-)
+import androidx.annotation.DrawableRes
+
+sealed interface OptionsItems {
+    data class Section(val title: String) : OptionsItems
+
+    data class Row(
+        val title: String,
+        val subtitle: String? = null,
+        @DrawableRes val iconRes: Int,
+        val onClick: ()  -> Unit
+        ) : OptionsItems
+}

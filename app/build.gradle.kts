@@ -137,7 +137,6 @@ dependencies {
     implementation(libs.material)
     implementation(libs.constraintlayout)
     implementation(libs.pdfbox.android)
-    implementation(libs.pdfbox.android)
     implementation(libs.recyclerview)
     implementation(libs.preference.ktx)
     implementation(libs.browser)
@@ -171,13 +170,6 @@ dependencies {
     // UI / Misc
     implementation(libs.toasty)
     implementation(libs.oss.licenses)
-
-    // Sheets
-    implementation(libs.sheets.core)
-    implementation(libs.sheets.info)
-    implementation(libs.sheets.option)
-    implementation(libs.sheets.input)
-    implementation(libs.sheets.lottie)
 
     // Animations
     implementation(libs.android.lottie)

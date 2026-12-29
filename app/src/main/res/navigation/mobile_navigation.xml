@@ -8,7 +8,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/mobile_navigation"
-    app:startDestination="@+id/navigation_browse">
+    app:startDestination="@+id/navigation_library">
 
     <!-- Full Publications Screen -->
     <fragment
@@ -16,24 +16,21 @@
         android:name="com.drewcodesit.afiexplorer.ui.browse.BrowseFragment"
         android:label="@string/app_home"
         tools:layout="@layout/fragment_browse">
-        <action
-            android:id="@+id/action_browse_to_search"
-            app:destination="@id/searchFragment" />
-
     </fragment>
-
-    <fragment
-        android:id="@+id/searchFragment"
-        android:name="com.drewcodesit.afiexplorer.ui.search.SearchFragment"
-        android:label="Search"
-        tools:layout="@layout/fragment_search" />
 
     <!-- Saved Publications Screen -->
     <fragment
         android:id="@+id/navigation_library"
         android:name="com.drewcodesit.afiexplorer.ui.library.LibraryFragment"
         android:label="@string/app_faves"
-        tools:layout="@layout/fragment_library" />
+        tools:layout="@layout/fragment_library">
+
+        <action
+            android:id="@+id/action_libraryFragment_to_browseFragment"
+            app:destination="@id/navigation_browse"
+            app:popEnterAnim="@id/navigation_browse"
+            app:popUpToInclusive="true" />
+    </fragment>
 
     <!-- Options &amp; App Settings Screen -->
     <fragment

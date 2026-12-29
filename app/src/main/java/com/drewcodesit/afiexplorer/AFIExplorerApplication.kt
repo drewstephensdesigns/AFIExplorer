@@ -8,17 +8,11 @@ package com.drewcodesit.afiexplorer
 import android.app.Application
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.preference.PreferenceManager
-import com.drewcodesit.afiexplorer.utils.objects.DelegatesExt
 
 class AFIExplorerApplication : Application() {
 
-    companion object {
-        var instance: AFIExplorerApplication by DelegatesExt.notNullSingleValue()
-    }
-
     override fun onCreate() {
         super.onCreate()
-        instance = this
         applyTheme()
     }
 

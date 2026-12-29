@@ -5,38 +5,38 @@ kotlin = "2.4.0"
 ksp = "2.3.4"
 
 # AndroidX / UI
-appcompat = "1.7.1"
+appcompat = "1.8.0"
 browser = "1.10.0"
-constraintlayout = "2.2.1"
+constraintlayout = "2.2.2"
 material = "1.14.0"
 preference = "1.2.1"
 recyclerview = "1.4.0"
 swiperefreshlayout = "1.2.0"
-lifecycle = "2.11.0"
-navigation = "2.9.8"
+lifecycle = "2.11.1"
+navigation = "2.10.2"
 
 # Networking
 retrofit = "3.0.0"
 
 # Persistence
-room = "2.8.4"
+room = "2.8.5"
 
 # Firebase (libraries)
-firebase-analytics = "23.2.0"
-firebase-crashlytics = "20.0.6"
+firebase-analytics = "24.0.0"
+firebase-crashlytics = "21.1.1"
 
 # Firebase (Gradle plugins)
-google-services = "4.5.0"
-firebase-crashlytics-gradle = "3.0.7"
+google-services = "4.6.0"
+firebase-crashlytics-gradle = "3.0.8"
 
 # Misc
 toasty = "1.5.2"
-play-services-oss-licenses = "17.5.1"
+play-services-oss-licenses = "17.5.3"
 sheets = "2.3.1"
 lottie = "6.7.1"
-datastore-preferences = "1.3.0-alpha09"
+datastore-preferences = "1.3.0"
 firebase-firestore-ktx-version = "25.1.4"
-work-runtime-ktx = "2.11.2"
+work-runtime-ktx = "2.12.0"
 pdfbox-android = "2.0.27.0"
 
 [libraries]
@@ -75,13 +75,6 @@ firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics", ve
 # UI / Misc
 toasty = { module = "com.github.GrenderG:Toasty", version.ref = "toasty" }
 oss-licenses = { module = "com.google.android.gms:play-services-oss-licenses", version.ref = "play-services-oss-licenses" }
-
-# Sheets
-sheets-core = { module = "com.maxkeppeler.sheets:core", version.ref = "sheets" }
-sheets-info = { module = "com.maxkeppeler.sheets:info", version.ref = "sheets" }
-sheets-option = { module = "com.maxkeppeler.sheets:option", version.ref = "sheets" }
-sheets-input = { module = "com.maxkeppeler.sheets:input", version.ref = "sheets" }
-sheets-lottie = { module = "com.maxkeppeler.sheets:lottie", version.ref = "sheets" }
 
 # Lottie
 android-lottie = { module = "com.airbnb.android:lottie", version.ref = "lottie" }

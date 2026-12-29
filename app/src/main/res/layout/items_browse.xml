@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  ~ // Copyright (c) 2021 Andrew Stephens. All rights reserved.
+  ~ // Licensed under the MIT License. See LICENSE file in the project root for full license information.
+  -->
+
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="?attr/materialCardViewFilledStyle"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="@dimen/small_margin"
+    android:layout_marginTop="4dp"
+    android:clickable="true"
+    android:focusable="true"
+    app:cardBackgroundColor="?attr/colorSurfaceContainer"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="0dp"
+    app:strokeWidth="0dp">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="72dp">
+
+        <!-- Category color strip; the card's rounded corners clip it. -->
+        <View
+            android:id="@+id/categoryIndicator"
+            android:layout_width="4dp"
+            android:layout_height="0dp"
+            android:background="@android:color/darker_gray"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <!-- OPTIONS TOUCH TARGET (48dp square, centered vertically at end) -->
+        <ImageView
+            android:id="@+id/optionsContainer"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginEnd="4dp"
+            android:contentDescription="@string/cd_vertical_menu"
+            android:padding="12dp"
+            android:scaleType="center"
+            android:src="@drawable/ic_menu_vert"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:tint="?attr/colorOnSurfaceVariant" />
+
+        <!-- PUBLICATION NUMBER -->
+        <TextView
+            android:id="@+id/pubNumber"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="12dp"
+            android:ellipsize="end"
+            android:fontFamily="@font/roboto"
+            android:maxLines="2"
+            android:textAppearance="?attr/textAppearanceTitleSmall"
+            android:textColor="?attr/colorOnSurface"
+            android:textStyle="bold"
+            app:layout_constraintEnd_toStartOf="@id/optionsContainer"
+            app:layout_constraintStart_toEndOf="@id/categoryIndicator"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="CFETP3E4X1WG" />
+
+        <!-- PUBLICATION TITLE -->
+        <TextView
+            android:id="@+id/pubTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:ellipsize="end"
+            android:fontFamily="@font/ibm_plex_sans"
+            android:maxLines="2"
+            android:paddingTop="2dp"
+            android:textAppearance="?attr/textAppearanceLabelSmallEmphasized"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            app:layout_constraintEnd_toStartOf="@id/optionsContainer"
+            app:layout_constraintStart_toEndOf="@id/categoryIndicator"
+            app:layout_constraintTop_toBottomOf="@id/pubNumber"
+            tools:text="WATER AND FUEL SYSTEMS MAINTENANCE WAGE GRADE SERIES 4201/4204..." />
+
+        <!-- CERT DATE -->
+        <TextView
+            android:id="@+id/pubCertDate"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginBottom="12dp"
+            android:fontFamily="@font/noto_sans"
+            android:paddingTop="4dp"
+            android:textAppearance="?attr/textAppearanceLabelSmall"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/optionsContainer"
+            app:layout_constraintStart_toEndOf="@id/categoryIndicator"
+            app:layout_constraintTop_toBottomOf="@id/pubTitle"
+            tools:text="Certified" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</com.google.android.material.card.MaterialCardView>

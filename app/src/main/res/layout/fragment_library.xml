@@ -11,6 +11,46 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+    <!-- List controls: sort + overflow -->
+    <LinearLayout
+        android:id="@+id/libraryHeader"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="4dp"
+        android:visibility="visible"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipSort"
+            style="@style/Widget.Material3.Chip.Filter.Elevated"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/sort_title"
+            app:closeIcon="@drawable/ic_circle_down"
+            app:closeIconVisible="true" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <ImageButton
+            android:id="@+id/btnLibraryMenu"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cd_vertical_menu"
+            android:src="@drawable/ic_menu_vert"
+            app:tint="?attr/colorOnSurfaceVariant" />
+    </LinearLayout>
+
     <!-- RecyclerView (base layer) -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvFavorites"
@@ -23,17 +63,18 @@
         app:fastScrollVerticalThumbDrawable="@drawable/thumb_drawable"
         app:fastScrollVerticalTrackDrawable="@drawable/line_drawable"
         android:scrollbarThumbVertical="@drawable/thumb_drawable"
-        tools:listitem="@layout/library_items_view"
+        tools:listitem="@layout/item_library"
         tools:itemCount="5"
-        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/libraryHeader"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintEnd_toEndOf="parent"
+        android:visibility="visible"/>
 
     <!-- ProgressBar (centered overlay) -->
-    <ProgressBar
+    <com.google.android.material.loadingindicator.LoadingIndicator
         android:id="@+id/loading"
-        style="?android:attr/progressBarStyle"
+        style="@style/Widget.Material3.LoadingIndicator"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_margin="12dp"
@@ -71,11 +112,13 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- Empty Favorites Icon -->
+    <!-- Empty state: one vertical chain (icon > text > button > hint) -->
+
+    <!-- Empty Favorites Icon (chain head: packed keeps the group centered) -->
     <ImageView
         android:id="@+id/emptyFavesInfoImg"
-        android:layout_width="100dp"
-        android:layout_height="100dp"
+        android:layout_width="75dp"
+        android:layout_height="75dp"
         android:src="@drawable/baseline_bookmark"
         android:visibility="gone"
         android:contentDescription="@string/cd_favorites"
@@ -90,28 +133,59 @@
         android:id="@+id/emptyFavesInfoText"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:layout_marginEnd="24dp"
         android:text="@string/no_results_found_db"
         android:textSize="16sp"
-        android:textStyle="bold"
         android:gravity="center"
         android:fontFamily="@font/ibm_plex_sans"
         android:textColor="?android:attr/colorControlNormal"
         android:visibility="gone"
         app:layout_constraintTop_toBottomOf="@id/emptyFavesInfoImg"
+        app:layout_constraintBottom_toTopOf="@id/btnAddToLibrary"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Add to library button -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnAddToLibrary"
+        style="@style/Widget.Material3.Button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:contentDescription="@string/search_hint"
+        android:enabled="true"
+        android:text="@string/add_pub_button"
+        android:textStyle="bold"
+        android:textColor="?colorControlNormal"
+        app:icon="@drawable/ic_add_pub"
+        app:iconTint="?colorControlNormal"
+        app:iconGravity="textStart"
+        android:visibility="gone"
+        android:backgroundTint="?colorPrimaryContainer"
+        app:layout_constraintTop_toBottomOf="@id/emptyFavesInfoText"
+        app:layout_constraintBottom_toTopOf="@id/emptyFavesHintText"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Small hint under the button -->
+    <TextView
+        android:id="@+id/emptyFavesHintText"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="24dp"
+        android:text="@string/all_pubs_home"
+        android:textSize="14sp"
+        android:gravity="center"
+        android:visibility="gone"
+        android:fontFamily="@font/ibm_plex_sans"
+        android:textColor="?colorControlNormal"
+        app:layout_constraintTop_toBottomOf="@id/btnAddToLibrary"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/fabFilter"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="@dimen/medium_margin"
-        android:layout_marginBottom="25dp"
-        android:contentDescription="@string/floating_action_button_search"
-        android:src="@drawable/ic_filter_list"
-        android:backgroundTint="?colorTertiaryContainer"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

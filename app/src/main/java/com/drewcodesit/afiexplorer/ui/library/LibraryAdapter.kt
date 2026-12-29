@@ -9,9 +9,8 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.drewcodesit.afiexplorer.database.FavoriteEntity
-import com.drewcodesit.afiexplorer.databinding.LibraryItemsViewBinding
-
+import com.drewcodesit.afiexplorer.data.local.FavoriteEntity
+import com.drewcodesit.afiexplorer.databinding.ItemLibraryBinding
 
 class LibraryAdapter(
     private val context: Context,
@@ -21,7 +20,7 @@ class LibraryAdapter(
 ) : RecyclerView.Adapter<LibraryAdapter.LibraryVH>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): LibraryVH {
-        val binding = LibraryItemsViewBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        val binding = ItemLibraryBinding.inflate(LayoutInflater.from(parent.context), parent, false)
         return LibraryVH(binding)
     }
 
@@ -41,7 +40,7 @@ class LibraryAdapter(
         notifyDataSetChanged()
     }
 
-    inner class LibraryVH(private val binding: LibraryItemsViewBinding) : RecyclerView.ViewHolder(binding.root) {
+    inner class LibraryVH(private val binding: ItemLibraryBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(entity: FavoriteEntity) {
             with(binding) {
                 pubNumber.text = entity.pubNumber

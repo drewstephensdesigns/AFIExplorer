@@ -3,41 +3,95 @@
   ~ // Copyright (c) 2021 Andrew Stephens. All rights reserved.
   ~ // Licensed under the MIT License. See LICENSE file in the project root for full license information.
   -->
-
-<androidx.constraintlayout.widget.ConstraintLayout
+<androidx.coordinatorlayout.widget.CoordinatorLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/container"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:fitsSystemWindows="true">
+    android:layout_height="match_parent">
 
+    <!-- Navigation Host -->
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/nav_host_fragment_activity_main"
         android:name="androidx.navigation.fragment.NavHostFragment"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginBottom="6dp"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
         app:defaultNavHost="true"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/nav_view"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
         app:navGraph="@navigation/mobile_navigation" />
 
-    <com.google.android.material.bottomnavigation.BottomNavigationView
-        android:id="@+id/nav_view"
+    <!-- Floating Navigation Toolbar -->
+    <com.google.android.material.floatingtoolbar.FloatingToolbarLayout
+        android:id="@+id/floating_toolbar"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:paddingStart="8dp"
-        android:paddingEnd="8dp"
-        android:background="?colorSurfaceContainer"
-        android:elevation="4dp"
-        app:labelVisibilityMode="labeled"
-        app:itemIconTint="?attr/colorPrimary"
-        app:menu="@menu/bottom_nav_menu"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        android:layout_gravity="bottom|center_horizontal"
+        app:layout_behavior="com.google.android.material.behavior.HideViewOnScrollBehavior">
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+        <com.google.android.material.overflow.OverflowLinearLayout
+            android:id="@+id/floating_toolbar_child"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <!-- Favorites -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/floating_toolbar_button_italic"
+                style="?attr/materialIconButtonFilledStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checkable="true"
+                android:text="@string/app_faves"
+                android:contentDescription="@string/app_faves"
+                app:icon="@drawable/ic_bookmark_heart"
+                app:layout_overflowText="@string/app_faves"
+                app:layout_overflowIcon="@drawable/ic_bookmark_heart"
+                app:backgroundTint="?attr/colorSecondaryContainer"
+                app:iconTint="?attr/colorOnSecondaryContainer"/>
+
+            <!-- Browse -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/floating_toolbar_button_bold"
+                style="?attr/materialIconButtonFilledStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checkable="true"
+                android:text="@string/app_home"
+                android:contentDescription="@string/app_home"
+                app:icon="@drawable/ic_publications"
+                app:layout_overflowText="@string/app_home"
+                app:layout_overflowIcon="@drawable/ic_publications"
+                app:backgroundTint="?attr/colorSecondaryContainer"
+                app:iconTint="?attr/colorOnSecondaryContainer"/>
+
+
+            <!-- Options -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/floating_toolbar_button_underlined"
+                style="?attr/materialIconButtonFilledStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checkable="true"
+                android:text="@string/app_options"
+                android:contentDescription="@string/app_options"
+                app:icon="@drawable/ic_overflow_menu"
+                app:layout_overflowText="@string/app_options"
+                app:layout_overflowIcon="@drawable/ic_overflow_menu"
+                app:backgroundTint="?colorSecondaryContainer"
+                app:iconTint="?attr/colorOnSecondaryContainer" />
+
+            <!-- Search -->
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/fabSearch"
+                android:layout_width="50dp"
+                android:layout_height="50dp"
+                app:fabCustomSize="50dp"
+                android:contentDescription="@string/floating_action_button_search"
+                android:src="@drawable/ic_search"
+                android:backgroundTint="?colorPrimaryContainer"
+                app:shapeAppearance="@style/Widget.Material3.Toolbar.Button.Navigation.Circle"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent" />
+
+        </com.google.android.material.overflow.OverflowLinearLayout>
+    </com.google.android.material.floatingtoolbar.FloatingToolbarLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

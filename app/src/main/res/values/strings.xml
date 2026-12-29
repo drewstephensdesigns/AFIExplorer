@@ -18,33 +18,36 @@
 
     <!-- Menu/Toolbar Titles -->
     <string name="change_theme">Change Theme</string>
-    <string name="action_search">Search</string>
     <string name="action_delete">Delete publication from favorites</string>
     <string name="action_clear_database">Delete database (cannot be undone)</string>
     <string name="action_save">Save publication to favorites</string>
     <string name="action_share">Share publication to others</string>
     <string name="action_copy_url">Copy publication link</string>
     <string name="action_download">Download file to device</string>
+    <string name="action_copy_device_info">Copy to clipboard</string>
     <string name="action_filter">Filter</string>
+
+    <!-- Button Text -->
+    <string name="cd_cancel_button">Cancel</string>
+    <string name="reset_filter_button">Reset</string>
+    <string name="add_pub_button">Add to library</string>
 
     <!-- Hints/Notices -->
     <string name="delete_hint">You deleted %1$s</string>
     <string name="search_hint">Search pubs…</string>
     <string name="no_results_found">No Results Found for %1$s</string>
-    <string name="no_results_found_db">No favorites yet! \n Add publications from the \n home screen to view later.</string>
-    <string name="no_results_found_airman">No favorites yet, Airman! \n Add publications from the \n home screen to view later."</string>
-    <string name="no_results_found_guardian">No favorites yet, Guardian! \n Add publications from the \n home screen to view later."</string>
+    <string name="no_results_found_db"><![CDATA[<b>Your pubs belong here</b><br/>Add from the home screen to view later]]></string>
+    <string name="all_pubs_home">No files yet? Home has them all.</string>
+    <string name="device_info_title">Device Information</string>
 
-    <string name="bottom_sheet_dialog_hint">Use the options below to manage your frequent publications.</string>
 
     <string name="pub_restricted">Restricted, see E-Pubs for official source</string>
     <string name="version_text">%1$s %2$s</string>
     <string name="open_copied">Open</string>
     <string name="copied_to_clipboard">Copied to clipboard</string>
-    <string name="sort_and_actions">Sort &amp; Actions Menu</string>
-    <string name="sort_title">Sort by Publication Title</string>
-    <string name="sort_number">Sort by Publication Number</string>
-    <string name="delete_everything">Delete All Publications from Database</string>
+    <string name="sort_title">Sort by publication title</string>
+    <string name="sort_number">Sort by publication number</string>
+    <string name="delete_everything">Delete all from database</string>
 
     <!-- Search, Recent, and Trending Screen -->
     <string name="recent_searches_title">Recent Search Terms</string>
@@ -52,6 +55,9 @@
 
     <!-- Shared Preference Keys-->
     <string name="pref_key_mode_night">PREF_MODE_NIGHT</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_system">Follow system</string>
 
     <!-- Publication Actions for Clarity -->
     <string name="ac">Last Action: Administrative Change</string>
@@ -84,11 +90,16 @@
     <string name="licenses">Open Source Licenses</string>
 
     <!-- Social Media URLs -->
-    <string name="social_header">Connect with Me</string>
+    <string name="social_header">Connect</string>
+    <string name="social_instagram">Instagram</string>
     <string name="developer_instagram_url" translatable="false">https://www.instagram.com/drewstephensdesigns/</string>
+    <string name="social_github">GitHub</string>
     <string name="developer_github_url" translatable="false">https://github.com/drewstephensdesigns</string>
+    <string name="social_linkedin">LinkedIn</string>
     <string name="developer_linkedin_url" translatable="false">https://www.linkedin.com/in/drewstephens/</string>
+    <string name="social_reddit">Reddit</string>
     <string name="developer_reddit_url" translatable="false">https://www.reddit.com/r/AirForce/</string>
+    <string name="social_change_log">View App Changes</string>
     <string name="change_log_url" translatable="false">https://github.com/drewstephensdesigns/AFIExplorer/blob/master/CHANGE_LOG.md</string>
 
     <!-- E-Pubs Product Announcements/Alerts -->
@@ -107,21 +118,13 @@
 
     <string name="feedback_header">Send Feedback</string>
 
-
-
     <!-- Content Descriptions -->
     <string name="cd_vertical_menu">Vertical menu</string>
     <string name="cd_favorites">favorites</string>
 
     <!-- Placeholders -->
     <string name="certified_date_placeholder">Certified Current: %s</string>
-
     <string name="floating_action_button_search">Transitions into search bar and filter</string>
-
-    <string name="cd_cancel_button">Cancel</string>
-
-    <string name="reset_filter_button">Reset</string>
-    <string name="heading_label_source">Source</string>
 
     <string name="spinner_label_department">Department</string>
     <string name="spinner_label_majcom">MAJCOM</string>

@@ -14,29 +14,30 @@ import android.view.ViewGroup
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.net.toUri
+import androidx.core.text.HtmlCompat
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.drewcodesit.afiexplorer.R
-import com.drewcodesit.afiexplorer.database.FavoriteDatabase
-import com.drewcodesit.afiexplorer.database.FavoriteEntity
+import com.drewcodesit.afiexplorer.data.local.FavoriteDatabase
+import com.drewcodesit.afiexplorer.data.local.FavoriteEntity
 import com.drewcodesit.afiexplorer.databinding.FragmentLibraryBinding
-import com.drewcodesit.afiexplorer.utils.Config
-import com.drewcodesit.afiexplorer.utils.Config.deleteFavorite
-import com.drewcodesit.afiexplorer.utils.Config.downloadPublication
-import com.drewcodesit.afiexplorer.utils.Config.save
-import com.drewcodesit.afiexplorer.utils.Config.sharePublication
-import com.drewcodesit.afiexplorer.utils.objects.LibraryPrefs
-import com.drewcodesit.afiexplorer.utils.objects.LibrarySortMode
-import com.drewcodesit.afiexplorer.utils.objects.PDFStore
-import com.drewcodesit.afiexplorer.utils.objects.isOnline
-import com.drewcodesit.afiexplorer.utils.sheet.BottomSheetUserActions
-import com.drewcodesit.afiexplorer.utils.sheet.SheetAction
-import com.drewcodesit.afiexplorer.utils.sheet.SheetMenu
-import com.drewcodesit.afiexplorer.utils.toast.ToastType
+import com.drewcodesit.afiexplorer.util.Config
+import com.drewcodesit.afiexplorer.util.Config.deleteFavorite
+import com.drewcodesit.afiexplorer.util.Config.downloadPublication
+import com.drewcodesit.afiexplorer.util.Config.save
+import com.drewcodesit.afiexplorer.util.Config.sharePublication
+import com.drewcodesit.afiexplorer.data.local.PDFStore
+import com.drewcodesit.afiexplorer.data.local.isOnline
+import com.drewcodesit.afiexplorer.ui.sheet.BottomSheetUserActions
+import com.drewcodesit.afiexplorer.ui.sheet.SheetAction
+import com.drewcodesit.afiexplorer.ui.sheet.SheetMenu
+import com.drewcodesit.afiexplorer.util.ToastType
 import kotlinx.coroutines.launch
 
 class LibraryFragment : Fragment() {
@@ -73,16 +74,18 @@ class LibraryFragment : Fragment() {
             BottomSheetUserActions.parseResult(bundle)?.let { onSheetResult(it) }
         }
 
+        binding.btnAddToLibrary.setOnClickListener { navigateToBrowse() }
+        setupListControls()
+
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 LibraryPrefs.sortModeFlow(requireContext()).collect { mode ->
                     currentSortMode = mode
+                    updateSortChip(mode)
                     applySort(mode)
                 }
             }
         }
-
-        binding.fabFilter.setOnClickListener { showListActions() }
     }
 
     // Controls sorting method
@@ -126,15 +129,22 @@ class LibraryFragment : Fragment() {
         )
         binding.rvFavorites.adapter = favesAdapter
 
+        // Sort/overflow controls only make sense when there is something to manage
+        binding.libraryHeader.isVisible = favorites.isNotEmpty()
+
         // Show/hide empty state
         if (favorites.isEmpty()) {
-            binding.fabFilter.visibility = View.GONE
             binding.emptyFavesInfoImg.visibility = View.VISIBLE
             binding.emptyFavesInfoText.visibility = View.VISIBLE
-            binding.emptyFavesInfoText.text = getString(R.string.no_results_found_db)
+            binding.emptyFavesHintText.visibility = View.VISIBLE
+            binding.btnAddToLibrary.visibility  = View.VISIBLE
+            binding.emptyFavesInfoText.text =
+                HtmlCompat.fromHtml(getString(R.string.no_results_found_db), HtmlCompat.FROM_HTML_MODE_LEGACY)
         } else {
             binding.emptyFavesInfoImg.visibility = View.GONE
             binding.emptyFavesInfoText.visibility = View.GONE
+            binding.emptyFavesHintText.visibility = View.GONE
+            binding.btnAddToLibrary.visibility = View.GONE
         }
     }
 
@@ -163,6 +173,8 @@ class LibraryFragment : Fragment() {
         }
     }
 
+    // Pubs are cached after first view, allows user
+    // to open pubs from the app instead of on device
     private fun openOffline(favorite: FavoriteEntity) {
         if (!pdfStore.exists(favorite.id)) {
             Config.showToast(
@@ -200,22 +212,50 @@ class LibraryFragment : Fragment() {
         )
     }
 
-    // Sort and bulk actions for the list
-    private fun showListActions() {
-        val hasItems = (favesAdapter?.itemCount ?: 0) > 0
+    // LIST CONTROLS
+    private fun setupListControls() {
+        // The chip body and its arrow both open the sort picker.
+        binding.chipSort.setOnClickListener { showSortSheet() }
+        binding.chipSort.setOnCloseIconClickListener { showSortSheet() }
+
+        binding.btnLibraryMenu.setOnClickListener { showManageSheet() }
+    }
+
+    private fun updateSortChip(mode: LibrarySortMode) {
+        val action = when (mode) {
+            LibrarySortMode.TITLE -> SheetAction.SORT_TITLE
+            LibrarySortMode.NUMBER -> SheetAction.SORT_NUMBER
+        }
+        binding.chipSort.text = getString(action.label)
+    }
+
+    // The active sort is greyed out so the sheet shows what's selected now.
+    private fun showSortSheet() {
+        val current = when (currentSortMode) {
+            LibrarySortMode.NUMBER -> SheetAction.SORT_NUMBER
+            else -> SheetAction.SORT_TITLE
+        }
+
         BottomSheetUserActions.show(
             fragmentManager = childFragmentManager,
-            menu = SheetMenu.SAVED_LIST,
-            disabled = if (hasItems) emptySet() else setOf(SheetAction.DELETE_ALL)
+            menu = SheetMenu.SAVED_SORT,
+            disabled = setOf(current)
         )
     }
 
+    private fun showManageSheet() {
+        BottomSheetUserActions.show(
+            fragmentManager = childFragmentManager,
+            menu = SheetMenu.SAVED_MANAGE
+        )
+    }
+
+    // Cleans up the bottom sheet for items that are relevant to the library screen
     private fun onSheetResult(result: BottomSheetUserActions.Result) {
         when (result.action) {
             SheetAction.SORT_TITLE -> setSortMode(LibrarySortMode.TITLE)
             SheetAction.SORT_NUMBER -> setSortMode(LibrarySortMode.NUMBER)
             SheetAction.DELETE_ALL -> deleteAllFavorites()
-
             SheetAction.COPY_URL,
             SheetAction.SHARE,
             SheetAction.DOWNLOAD,
@@ -230,15 +270,18 @@ class LibraryFragment : Fragment() {
 
             // Not offered on the Library screen
             SheetAction.SAVE -> Unit
+            else -> Unit
         }
     }
 
+    // Allow user to control sorting
     private fun setSortMode(mode: LibrarySortMode) {
         viewLifecycleOwner.lifecycleScope.launch {
             LibraryPrefs.setSortMode(requireContext(), mode)
         }
     }
 
+    // Cleans up the bottom sheet for items that are relevant to the library screen
     private fun handleFavoriteAction(action: SheetAction, entity: FavoriteEntity) {
         val context = requireContext()
         when (action) {
@@ -259,6 +302,7 @@ class LibraryFragment : Fragment() {
         }
     }
 
+    // Nukes the database, no turning back
     private fun deleteAllFavorites() {
         FavoriteDatabase
             .getDatabase(requireContext())
@@ -274,6 +318,12 @@ class LibraryFragment : Fragment() {
             ToastType.INFO,
             AppCompatResources.getDrawable(requireContext(), R.drawable.ic_error)
         )
+    }
+
+    // Allows user to navigate back to home screen
+    // future item: allow user to upload their own pubs, ebooks, etc?
+    private fun navigateToBrowse(){
+        findNavController().navigate(R.id.action_libraryFragment_to_browseFragment)
     }
 
     override fun onDestroyView() {

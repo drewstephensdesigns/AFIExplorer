@@ -1,0 +1,80 @@
+
+name: Feature Request
+description: Suggest a new feature for AFI Explorer
+title: "[FEATURE] "
+labels:
+  - feature
+  - needs-triage
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping improve AFI Explorer!
+        Please provide as much detail as possible.
+
+  - type: textarea
+    id: overview
+    attributes:
+      label: Overview
+      description: What feature is being requested?
+      placeholder: Describe the requested feature...
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement
+      description: What problem does this solve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: What should happen after implementation?
+    validations:
+      required: true
+
+  - type: textarea
+    id: corrective_action
+    attributes:
+      label: Proposed Corrective Action
+      description: How should we address this?
+      placeholder: |
+        1. Review existing functionality
+        2. Identify affected components
+        3. Implement changes
+        4. Test and validate
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Criteria
+      description: What must be true before this is complete?
+      value: |
+        - [ ] Functionality works as intended
+        - [ ] No regressions introduced
+        - [ ] Light and dark themes supported where applicable
+        - [ ] Changes tested and verified
+    validations:
+      required: true
+
+  - type: textarea
+    id: technical
+    attributes:
+      label: Technical Notes
+      description: Affected Kotlin classes, XML layouts, APIs, Firebase, Room, etc.
+    validations:
+      required: false
+
+  - type: textarea
+    id: testing
+    attributes:
+      label: Testing Plan
+      description: How will this be tested?
+    validations:
+      required: false

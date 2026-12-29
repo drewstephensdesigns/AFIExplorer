@@ -9,7 +9,6 @@
       <img align='center' height='85' src='https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png'>
   </a>
   <br />
-  <a href="https://www.buymeacoffee.com/drewcodesit" target="_blank"><img src="https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png" alt="Buy Me A Coffee" style="height: 41px !important;width: 174px !important;box-shadow: 0px 3px 2px 0px rgba(190, 190, 190, 0.5) !important;-webkit-box-shadow: 0px 3px 2px 0px rgba(190, 190, 190, 0.5) !important;" ></a>
 
 <h2 align="center">AFI Explorer (Android)</h2>
 
@@ -25,7 +24,7 @@
   [![Issues][issues-shield]][issues-url]
   [![MIT License][license-shield]][license-url]
   [![LinkedIn][linkedin-shield]][linkedin-url]
-
+  
   <p align="center">
     Quickly reference and search the contents of Air Force publications right on your mobile device. <br />All publications sync directly with e-publishing.af.mil
     <br />
@@ -207,3 +206,5 @@ Special thanks to all our supporters who made this app possible, especially my i
 [license-url]: https://github.com/drewstephensdesigns/AFIExplorer/blob/master/LICENSE.md
 [linkedin-shield]: https://img.shields.io/badge/-LinkedIn-black.svg?style=for-the-badge&logo=linkedin&colorB=555
 [linkedin-url]: https://www.linkedin.com/in/drewstephens/
+[buy-coffee-shield]: https://img.shields.io/badge/-buy_me_a%C2%A0coffee-gray?logo=buy-me-a-coffee
+[buy-coffee-url]: https://buymeacoffee.com/drewcodesit

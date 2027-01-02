@@ -84,10 +84,6 @@ class OptionsFragment : Fragment() {
 
             OptionsItems.Section("Support the app"),
             OptionsItems.Row(
-                title = getString(R.string.app_sponsorship),
-                iconRes = R.drawable.ic_coffee
-            ) { getLink(resources.getString(R.string.app_sponsorship_url)) },
-            OptionsItems.Row(
                 title = getString(R.string.rating_header),
                 iconRes = R.drawable.ic_thumbs_up
             ) { getLink(resources.getString(R.string.playstore_link)) },
@@ -156,7 +152,6 @@ class OptionsFragment : Fragment() {
         // Displays apps that are able to handle email
         startActivity(Intent.createChooser(send, "Send feedback..."))
     }
-
 
     private fun showOpenSource(){
         startActivity(Intent(requireContext(), OssLicensesMenuActivity::class.java))

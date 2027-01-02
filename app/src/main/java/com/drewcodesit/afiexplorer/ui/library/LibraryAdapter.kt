@@ -5,15 +5,15 @@
 
 package com.drewcodesit.afiexplorer.ui.library
 
-import android.content.Context
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.drewcodesit.afiexplorer.data.local.FavoriteEntity
 import com.drewcodesit.afiexplorer.databinding.ItemLibraryBinding
+import com.drewcodesit.afiexplorer.models.PubCategory
 
 class LibraryAdapter(
-    private val context: Context,
     private val savedFavorites: MutableList<FavoriteEntity>,
     private val onSelectItemClick: (FavoriteEntity) -> Unit,
     private val onLibraryActionsClick: (FavoriteEntity) -> Unit
@@ -45,6 +45,9 @@ class LibraryAdapter(
             with(binding) {
                 pubNumber.text = entity.pubNumber
                 pubTitle.text = entity.pubTitle
+                categoryIndicator.setBackgroundColor(
+                    ContextCompat.getColor(root.context, PubCategory.fromPubNumber(entity.pubNumber).colorRes)
+                )
 
                 // Handle item click
                 root.setOnClickListener { onSelectItemClick(entity) }

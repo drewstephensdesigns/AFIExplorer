@@ -12,7 +12,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.drewcodesit.afiexplorer.R
-import com.drewcodesit.afiexplorer.databinding.ItemsBrowseBinding
+import com.drewcodesit.afiexplorer.databinding.ItemBrowseBinding
 import com.drewcodesit.afiexplorer.models.Pubs
 import com.drewcodesit.afiexplorer.models.PubCategory
 
@@ -22,7 +22,7 @@ class BrowseAdapter(
 ) : ListAdapter<Pubs, BrowseAdapter.BrowseVH>(PubsDiffCallback()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BrowseVH {
-        val binding = ItemsBrowseBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        val binding = ItemBrowseBinding.inflate(LayoutInflater.from(parent.context), parent, false)
         return BrowseVH(binding)
     }
 
@@ -30,7 +30,7 @@ class BrowseAdapter(
         holder.bind(getItem(position))
     }
 
-    inner class BrowseVH(private val binding: ItemsBrowseBinding) : RecyclerView.ViewHolder(binding.root) {
+    inner class BrowseVH(private val binding: ItemBrowseBinding) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(pubs: Pubs) {
             with(binding) {

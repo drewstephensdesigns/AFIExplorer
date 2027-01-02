@@ -21,6 +21,22 @@ import com.drewcodesit.afiexplorer.data.local.PubUpdateEntity
 import com.drewcodesit.afiexplorer.data.PublicationRepository
 import kotlinx.coroutines.coroutineScope
 
+/**
+ * WorkManager worker responsible for checking AFI publications for updates.
+ *
+ * Fetches the latest publication data from the repository, compares
+ * certification dates against previously stored records, and notifies
+ * the user when existing publications have been updated.
+ *
+ * Updated publication information is stored locally in the Room database
+ * to serve as the baseline for future update checks.
+ *
+ * WorkManager handles scheduling, execution, and retry attempts when
+ * network or database operations fail.
+ *
+ * @param context Application context provided by WorkManager.
+ * @param params Worker configuration and runtime parameters.
+ */
 class UpdateWorker(
     context: Context,
     params: WorkerParameters

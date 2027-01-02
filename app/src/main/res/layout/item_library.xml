@@ -6,59 +6,61 @@
 
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="?attr/materialCardViewFilledStyle"
     android:layout_width="match_parent"
-    android:layout_height="85dp"
+    android:layout_height="wrap_content"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_marginHorizontal="10dp"
-    android:layout_marginTop="5dp"
-    app:cardCornerRadius="10dp"
-    app:cardElevation="2dp"
-    app:cardUseCompatPadding="false"
+    android:layout_marginTop="4dp"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="0dp"
     app:strokeWidth="0dp"
-    app:cardBackgroundColor="?attr/colorSurface">
+    app:cardBackgroundColor="?attr/colorSurfaceContainer">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="10dp">
+        android:minHeight="72dp">
 
         <View
             android:id="@+id/categoryIndicator"
             android:layout_width="4dp"
             android:layout_height="0dp"
             android:background="@android:color/darker_gray"
-            app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent" />
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
         <!-- OPTIONS TOUCH TARGET (48dp square, centered vertically at end) -->
         <ImageView
             android:id="@+id/libraryOptionsContainer"
             android:layout_width="48dp"
             android:layout_height="48dp"
+            android:layout_marginEnd="4dp"
             android:contentDescription="@string/cd_vertical_menu"
             android:padding="12dp"
             android:scaleType="center"
             android:src="@drawable/ic_menu_vert"
-            app:tint="?attr/colorOnSurface"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent" />
+            app:tint="?attr/colorOnSurfaceVariant" />
 
         <!-- PUBLICATION NUMBER -->
         <TextView
             android:id="@+id/pubNumber"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="12dp"
+            android:ellipsize="end"
             android:fontFamily="@font/roboto"
+            android:maxLines="2"
             android:textAppearance="?attr/textAppearanceTitleSmall"
             android:textColor="?attr/colorOnSurface"
             android:textStyle="bold"
-            android:maxLines="2"
-            android:ellipsize="end"
-            app:layout_constraintStart_toEndOf="@id/categoryIndicator"
             app:layout_constraintEnd_toStartOf="@id/libraryOptionsContainer"
+            app:layout_constraintStart_toEndOf="@id/categoryIndicator"
             app:layout_constraintTop_toTopOf="parent"
             tools:text="CFETP3E4X1WG" />
 
@@ -67,18 +69,17 @@
             android:id="@+id/pubTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:ellipsize="end"
             android:fontFamily="@font/ibm_plex_sans"
+            android:maxLines="2"
+            android:paddingBottom="6dp"
             android:textAppearance="?attr/textAppearanceLabelSmallEmphasized"
             android:textColor="?attr/colorOnSurfaceVariant"
-            android:maxLines="3"
-            android:ellipsize="end"
-            android:alpha="0.87"
-            android:paddingTop="2dp"
-            android:layout_marginStart="8dp"
-            app:layout_constraintStart_toEndOf="@id/categoryIndicator"
-            app:layout_constraintEnd_toStartOf="@id/libraryOptionsContainer"
-            app:layout_constraintTop_toBottomOf="@id/pubNumber"
             app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/libraryOptionsContainer"
+            app:layout_constraintStart_toEndOf="@id/categoryIndicator"
+            app:layout_constraintTop_toBottomOf="@id/pubNumber"
             tools:text="WATER AND FUEL SYSTEMS MAINTENANCE WAGE GRADE SERIES 4201/4204..." />
 
     </androidx.constraintlayout.widget.ConstraintLayout>

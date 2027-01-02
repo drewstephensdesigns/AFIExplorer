@@ -21,10 +21,15 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
-// The only bottom sheet for menu-style choices. Holds no screen logic: the caller
-// picks a SheetMenu and passes finished header text; the result comes back through
-// the Fragment Result API, so it survives rotation and process death.
-
+/**
+ * Bottom sheet dialog that displays context-sensitive actions for AFI Explorer.
+ *
+ * Supports multiple predefined menus, optional header information, disabled actions,
+ * and confirmation dialogs for destructive operations.
+ *
+ * Results are returned to the calling Fragment through the Fragment Result API,
+ * including the selected action and associated publication ID.
+ */
 class BottomSheetUserActions : BottomSheetDialogFragment() {
 
     private var _binding: BottomsheetOptionsBinding? = null
@@ -78,10 +83,6 @@ class BottomSheetUserActions : BottomSheetDialogFragment() {
         button.alpha = if (enabled) 1f else 0.4f
 
         if (action.destructive) {
-            //val error = MaterialColors.getColor(
-            //    button,
-            //    R.attr.colorOnError
-            //)
             button.setTextColor(resources.getColor(com.drewcodesit.afiexplorer.R.color.color_error))
             button.iconTint = ColorStateList.valueOf(resources.getColor(com.drewcodesit.afiexplorer.R.color.color_error))
         }

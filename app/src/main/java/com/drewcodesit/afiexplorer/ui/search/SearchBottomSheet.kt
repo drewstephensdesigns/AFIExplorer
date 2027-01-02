@@ -6,6 +6,8 @@
 package com.drewcodesit.afiexplorer.ui.search
 
 import android.os.Bundle
+import android.util.Base64
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -27,6 +29,8 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
 import androidx.core.view.isNotEmpty
+import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.SetOptions
 
 
 class SearchBottomSheet : BottomSheetDialogFragment() {
@@ -134,6 +138,9 @@ class SearchBottomSheet : BottomSheetDialogFragment() {
 
         recentStore.add(query)
 
+        // Track globally in Firestore
+        trackSearch(query)
+
         setFragmentResult(
             REQUEST_KEY,
             bundleOf(
@@ -153,6 +160,43 @@ class SearchBottomSheet : BottomSheetDialogFragment() {
             renderRecent()
         }
         renderRecent()
+    }
+
+    private fun trackSearch(query: String) {
+
+        val db = FirebaseFirestore.getInstance()
+
+        // Normalize search term to avoid duplicate entries.
+        val normalizedQuery = query.trim()
+            .lowercase()
+            .replace(Regex("\\s+"), " ")
+
+        // Create a consistent document ID.
+        val documentId = Base64.encodeToString(
+            normalizedQuery.toByteArray(Charsets.UTF_8),
+            Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING
+        )
+
+        val data = hashMapOf(
+            "term" to normalizedQuery,
+            "bucket" to 0,
+            "count" to FieldValue.increment(1),
+            "lastSearched" to FieldValue.serverTimestamp()
+        )
+
+        db.collection("trending_terms")
+            .document(documentId)
+            .set(data, SetOptions.merge())
+            .addOnSuccessListener {
+                Log.d("SearchBottomSheet", "Search tracked: $normalizedQuery")
+            }
+            .addOnFailureListener { exception ->
+                Log.e(
+                    "SearchBottomSheet",
+                    "Failed to track search: $normalizedQuery",
+                    exception
+                )
+            }
     }
 
     private fun renderRecent() {
@@ -182,12 +226,12 @@ class SearchBottomSheet : BottomSheetDialogFragment() {
         // Adjust collection and field names to match your Firebase data.
         FirebaseFirestore.getInstance()
             .collection("trending_terms")
+            .whereGreaterThanOrEqualTo("count", 5)
             .orderBy("count", Query.Direction.DESCENDING)
             .limit(8)
             .get()
             .addOnSuccessListener { snapshot ->
                 if (_binding == null) return@addOnSuccessListener
-
                 val terms = snapshot.documents.mapNotNull { it.getString("term") }
                 renderTrending(terms)
             }

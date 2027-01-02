@@ -9,7 +9,24 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.drewcodesit.afiexplorer.R
 
-//TODO("add icon for number sort and alphabet sorting")
+/**
+ * Defines all available actions that can be displayed in AFI Explorer's
+ * reusable bottom sheet menus.
+ *
+ * Each action contains the information needed to display and handle it,
+ * including its localized label, drawable icon, destructive status,
+ * and optional confirmation message.
+ *
+ * Adding a new action here makes it available to any SheetMenu
+ * that includes it.
+ *
+ * @property label String resource ID for the action's displayed text.
+ * @property icon Drawable resource ID for the action's leading icon.
+ * @property destructive Indicates whether the action performs a potentially
+ * irreversible operation and should receive destructive styling.
+ * @property confirmMessage Optional string resource ID for a confirmation
+ * dialog displayed before executing the action.
+ */
 enum class SheetAction(
     @StringRes val label: Int,
     @DrawableRes val icon: Int,
@@ -21,7 +38,7 @@ enum class SheetAction(
     SHARE(R.string.action_share, R.drawable.ic_share_pub),
     DOWNLOAD(R.string.action_download, R.drawable.ic_download_pub),
     DELETE(R.string.action_delete, R.drawable.ic_delete_pub),
-    SORT_TITLE(R.string.sort_title, R.drawable.ic_filter_list),
+    SORT_TITLE(R.string.sort_title, R.drawable.ic_sort_alpha),
     SORT_NUMBER(R.string.sort_number, R.drawable.ic_filter_list),
     DELETE_ALL(
         R.string.delete_everything,

@@ -9,6 +9,12 @@ import android.app.Application
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.preference.PreferenceManager
 
+/**
+ * Custom Application class for AFI Explorer.
+ *
+ * Serves as the application's entry point for initializing
+ * app-wide configurations and settings before activities are created.
+ */
 class AFIExplorerApplication : Application() {
 
     override fun onCreate() {

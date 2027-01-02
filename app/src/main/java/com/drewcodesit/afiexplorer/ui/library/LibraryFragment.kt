@@ -122,7 +122,6 @@ class LibraryFragment : Fragment() {
         }
 
         favesAdapter = LibraryAdapter(
-            requireContext(),
             favorites,
             onSelectItemClick = { entity -> openFavorite(entity) },
             onLibraryActionsClick = { entity -> showFavoriteActions(entity) }

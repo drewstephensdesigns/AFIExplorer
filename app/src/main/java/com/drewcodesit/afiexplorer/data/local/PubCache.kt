@@ -13,6 +13,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 
+/**
+ * Manages locally cached publication data.
+ *
+ * Handles serialization and deserialization of publication
+ * information using JSON.
+ */
 class PubCache(context : Context) {
 
     private val gson = Gson()

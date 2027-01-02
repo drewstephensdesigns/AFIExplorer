@@ -52,6 +52,8 @@ class LibraryFragment : Fragment() {
 
     private val pdfStore by lazy { PDFStore(requireContext().applicationContext) }
 
+    // Inflates the Options layout,and configures
+    // the RecyclerView with the available options.
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -211,7 +213,8 @@ class LibraryFragment : Fragment() {
         )
     }
 
-    // LIST CONTROLS
+    // Configures click listeners for the publication list controls.
+    // Sets up the sorting chip and library management button.
     private fun setupListControls() {
         // The chip body and its arrow both open the sort picker.
         binding.chipSort.setOnClickListener { showSortSheet() }

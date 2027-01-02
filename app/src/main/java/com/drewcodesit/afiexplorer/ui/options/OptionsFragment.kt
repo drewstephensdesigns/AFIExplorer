@@ -28,11 +28,21 @@ import com.drewcodesit.afiexplorer.util.Config.getDBVersion
 import com.google.android.gms.oss.licenses.v2.OssLicensesMenuActivity
 import com.google.android.material.snackbar.Snackbar
 
+/**
+ * Fragment responsible for displaying and managing the AFI Explorer Options screen.
+ *
+ * Provides access to application information, appearance preferences, support,
+ * feedback, external resources, legal information, and developer connections.
+ *
+ * Uses [OptionsAdapter] to display grouped settings and [BottomSheetUserActions]
+ * to handle secondary menus and user interactions.
+ */
 class OptionsFragment : Fragment() {
     private var _binding : FragmentOptionsBinding? = null
     private val binding get() = _binding!!
     private lateinit var sharedPreferences: SharedPreferences
 
+    // Device information for troubleshooting and support requests.
     private val deviceInfoText =
         "Manufacturer: ${Build.MANUFACTURER}\n" +
                 "Model: ${Build.MODEL}\n" +
@@ -42,6 +52,8 @@ class OptionsFragment : Fragment() {
                 "Arch: ${Build.SUPPORTED_ABIS.firstOrNull() ?: "unknown"}\n" +
                 "Product: ${Build.PRODUCT}"
 
+    // Inflates the Options layout, initializes shared preferences,
+    // and configures the RecyclerView with the available options.
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -60,6 +72,7 @@ class OptionsFragment : Fragment() {
         setupSheetResultListener()
     }
 
+    // Builds the list of sections and selectable rows displayed on the Options screen.
     private fun buildOptionItems(): List<OptionsItems>{
         val versionHeader = resources.getString(R.string.version_header)
         val databaseVersion = resources.getString(R.string.database_version, requireContext().getDBVersion())
@@ -68,6 +81,7 @@ class OptionsFragment : Fragment() {
         val formattedVersionText = resources.getString(R.string.version_text, versionHeader, versionName)
 
         return listOf(
+            // Application information.
             OptionsItems.Section("About"),
             OptionsItems.Row(
                 title = formattedVersionText,
@@ -75,6 +89,7 @@ class OptionsFragment : Fragment() {
                 iconRes = R.drawable.ic_database
             ) { showDeviceInfo() },
 
+            // Appearance and display preferences.
             OptionsItems.Section("Appearance"),
             OptionsItems.Row(
                 title = getString(R.string.change_theme),
@@ -82,12 +97,14 @@ class OptionsFragment : Fragment() {
                 iconRes = R.drawable.follow_system
             ) { changeTheme() },
 
+            // Application support and feedback.
             OptionsItems.Section("Support the app"),
             OptionsItems.Row(
                 title = getString(R.string.rating_header),
                 iconRes = R.drawable.ic_thumbs_up
             ) { getLink(resources.getString(R.string.playstore_link)) },
 
+            // Developer contact and social media.
             OptionsItems.Section("Get in touch"),
             OptionsItems.Row(
                 title = getString(R.string.feedback_header),
@@ -98,6 +115,7 @@ class OptionsFragment : Fragment() {
                 iconRes = R.drawable.ic_linkedin
             ) { socialMediaConnections() },
 
+            // Helpful external references and resources.
             OptionsItems.Section("Resources"),
             OptionsItems.Row(
                 title = getString(R.string.resilience_summary),
@@ -112,6 +130,7 @@ class OptionsFragment : Fragment() {
                 iconRes = R.drawable.ic_change_log
             ) { getLink(resources.getString(R.string.epubs_notice_url)) },
 
+            // Privacy and open-source licensing information.
             OptionsItems.Section("Legal"),
             OptionsItems.Row(
                 title = getString(R.string.privacy_policy),
@@ -124,16 +143,19 @@ class OptionsFragment : Fragment() {
         )
     }
 
+    // Rebuilds the Options list and updates the RecyclerView adapter.
     private fun refreshOptions() {
         binding.optionsRecycler.adapter = OptionsAdapter(buildOptionItems())
     }
 
+    // Opens an external URL using an available application.
     private fun getLink(link: String){
         val intent = Intent(Intent.ACTION_VIEW)
         intent.data = (link.toUri())
         startActivity(intent)
     }
 
+    // Launches an email application to submit application feedback.
     private fun feedBack(){
         val versionHeader = resources.getString(R.string.version_header)
         val versionName = requireActivity().packageManager.getPackageInfo(requireActivity().packageName, 0).versionName
@@ -176,24 +198,27 @@ class OptionsFragment : Fragment() {
             .show()
     }
 
-    // THEME
+    // Retrieves the user's saved application theme preference.
     private fun savedThemeMode(): Int = sharedPreferences.getInt(
         getString(R.string.pref_key_mode_night),
         AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
     )
 
+    // Returns the display label corresponding to the currently saved theme.
     private fun currentThemeLabel(): String = when (savedThemeMode()) {
         AppCompatDelegate.MODE_NIGHT_NO -> getString(R.string.theme_light)
         AppCompatDelegate.MODE_NIGHT_YES -> getString(R.string.theme_dark)
         else -> getString(R.string.theme_system)
     }
 
+    // Converts a selected theme action into its corresponding AppCompat mode.
     private fun themeModeFor(action: SheetAction): Int = when (action) {
         SheetAction.THEME_LIGHT -> AppCompatDelegate.MODE_NIGHT_NO
         SheetAction.THEME_DARK -> AppCompatDelegate.MODE_NIGHT_YES
         else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
     }
 
+    // Displays the theme selection bottom sheet.
     private fun changeTheme() {
         // The active theme is greyed out so the sheet shows what's selected now.
         val current = when (savedThemeMode()) {
@@ -210,6 +235,7 @@ class OptionsFragment : Fragment() {
         )
     }
 
+    // Saves and applies the selected application theme.
     private fun applyTheme(mode: Int) {
         // Save first: changing the mode can recreate the activity right away.
         sharedPreferences.edit {
@@ -222,6 +248,7 @@ class OptionsFragment : Fragment() {
         if (_binding != null) refreshOptions()
     }
 
+    // Displays the social media and developer connection options.
     private fun socialMediaConnections(){
         BottomSheetUserActions.show(
             fragmentManager = childFragmentManager,

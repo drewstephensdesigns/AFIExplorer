@@ -32,7 +32,20 @@ import androidx.core.view.isNotEmpty
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.SetOptions
 
-
+/**
+ * Bottom sheet that provides the publication search interface.
+ *
+ * Displays a search field along with recent searches stored locally
+ * and trending search terms retrieved from Firestore.
+ *
+ * When a search is submitted, the query is:
+ * - Saved to the local recent-search history.
+ * - Tracked globally in Firestore for trending-term aggregation.
+ * - Returned to the calling Fragment using the Fragment Result API.
+ *
+ * The bottom sheet automatically expands and requests keyboard focus
+ * when displayed.
+ */
 class SearchBottomSheet : BottomSheetDialogFragment() {
 
     private var _binding: BottomSheetSearchBinding? = null
@@ -65,6 +78,8 @@ class SearchBottomSheet : BottomSheetDialogFragment() {
         }
     }
 
+    // Expands the sheet fully, prevents it from entering the collapsed state,
+    // adjusts the window for the keyboard, and requests focus on the search field.
     override fun onStart() {
         super.onStart()
 
@@ -81,7 +96,9 @@ class SearchBottomSheet : BottomSheetDialogFragment() {
         binding.searchEditText.requestFocus()
     }
 
-    // SEARCH CARD
+    // Configures search field interactions and search-related buttons.
+    // Handles navigation, clearing the search field, keyboard search actions,
+    // and updates to the visibility of recent and trending suggestions.
     private fun setupSearchCard() {
 
         binding.btnBack.setOnClickListener {
@@ -105,6 +122,7 @@ class SearchBottomSheet : BottomSheetDialogFragment() {
         //        else getString(R.string.search_hint)
         //}
 
+        // Submit the search when the keyboard's search action is selected.
         binding.searchEditText.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
                 submitSearch(binding.searchEditText.text?.toString().orEmpty())
@@ -114,6 +132,7 @@ class SearchBottomSheet : BottomSheetDialogFragment() {
             }
         }
 
+        // Monitor changes to the search field.
         binding.searchEditText.doAfterTextChanged { text ->
             val hasText = !text.isNullOrBlank()
 
@@ -125,6 +144,9 @@ class SearchBottomSheet : BottomSheetDialogFragment() {
         }
     }
 
+    // Updates the visibility of recent and trending search sections.
+    // Suggestions are hidden while the user is typing and are only displayed
+    // when their respective lists contain items.
     private fun updateSuggestionVisibility() {
         val typing = !binding.searchEditText.text.isNullOrBlank()
 
@@ -132,6 +154,8 @@ class SearchBottomSheet : BottomSheetDialogFragment() {
         binding.trendingSection.isVisible = !typing && binding.trendingList.isNotEmpty()
     }
 
+    // Processes and submits a search query
+    // Trims whitespace, ignores empty queries, saves the search locally,
     private fun submitSearch(rawQuery: String) {
         val query = rawQuery.trim()
         if (query.isEmpty()) return
@@ -153,7 +177,7 @@ class SearchBottomSheet : BottomSheetDialogFragment() {
         dismiss()
     }
 
-    // RECENT
+    // Initializes the recent-search section.
     private fun setupRecent() {
         binding.clearRecentButton.setOnClickListener {
             recentStore.clear()
@@ -162,6 +186,7 @@ class SearchBottomSheet : BottomSheetDialogFragment() {
         renderRecent()
     }
 
+    // Tracks a search query in Firestore for global trending-term aggregation.
     private fun trackSearch(query: String) {
 
         val db = FirebaseFirestore.getInstance()
@@ -177,6 +202,7 @@ class SearchBottomSheet : BottomSheetDialogFragment() {
             Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING
         )
 
+        // Prepare the Firestore document fields.
         val data = hashMapOf(
             "term" to normalizedQuery,
             "bucket" to 0,
@@ -184,6 +210,7 @@ class SearchBottomSheet : BottomSheetDialogFragment() {
             "lastSearched" to FieldValue.serverTimestamp()
         )
 
+        // Merge the search data into the existing document.
         db.collection("trending_terms")
             .document(documentId)
             .set(data, SetOptions.merge())
@@ -199,6 +226,9 @@ class SearchBottomSheet : BottomSheetDialogFragment() {
             }
     }
 
+    // Rebuilds the recent-search list using locally stored queries
+    // Each search entry includes a history icon, a clickable search action,
+    // and a remove button that deletes the individual query from local history.
     private fun renderRecent() {
         val container = binding.recentSearchList
         container.removeAllViews()
@@ -221,7 +251,7 @@ class SearchBottomSheet : BottomSheetDialogFragment() {
         updateSuggestionVisibility()
     }
 
-    // TRENDING
+    // Retrieves trending search terms from Firestore.
     private fun loadTrending() {
         // Adjust collection and field names to match your Firebase data.
         FirebaseFirestore.getInstance()
@@ -238,6 +268,7 @@ class SearchBottomSheet : BottomSheetDialogFragment() {
         // On failure the section just stays hidden.
     }
 
+    // Displays the retrieved trending search terms.
     private fun renderTrending(terms: List<String>) {
         val container = binding.trendingList
         container.removeAllViews()
@@ -258,7 +289,7 @@ class SearchBottomSheet : BottomSheetDialogFragment() {
         updateSuggestionVisibility()
     }
 
-    // ROW FACTORY
+    // Creates a reusable search suggestion row.
     private fun createRow(
         parent: LinearLayout,
         text: String,
@@ -281,16 +312,19 @@ class SearchBottomSheet : BottomSheetDialogFragment() {
         return row.root
     }
 
+    // Hides the software keyboard associated with the search field.
     private fun hideKeyboard() {
         val imm = requireContext().getSystemService(InputMethodManager::class.java)
         imm?.hideSoftInputFromWindow(binding.searchEditText.windowToken, 0)
     }
 
+    // Releases the Fragment's view binding when its view is destroyed.
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()
     }
 
+    // Constants and factory methods for creating SearchBottomSheet instances.
     companion object {
         const val TAG = "SearchBottomSheet"
         const val REQUEST_KEY = "search_sheet_request"
@@ -298,6 +332,7 @@ class SearchBottomSheet : BottomSheetDialogFragment() {
         const val RESULT_ASK = "ask"
         private const val ARG_INITIAL_QUERY = "initial_query"
 
+        // Creates a new SearchBottomSheet instance.
         fun newInstance(initialQuery: String? = null) = SearchBottomSheet().apply {
             arguments = bundleOf(ARG_INITIAL_QUERY to initialQuery)
         }

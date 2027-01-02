@@ -34,6 +34,11 @@ jobs:
           distribution: "temurin"
           cache: gradle
 
+      - name: Check build version
+        run: |
+          echo "GitHub Run Number: $GITHUB_RUN_NUMBER"
+          echo "Expected version: 2.1.$((6 + GITHUB_RUN_NUMBER))"
+
       # 3️⃣ Make Gradle executable
       - name: Grant execute permission
         run: chmod +x ./gradlew

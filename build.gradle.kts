@@ -12,8 +12,10 @@ plugins {
     alias(libs.plugins.firebase.crashlytics) apply false
 }
 
+val rootBuildDirectory = rootProject.layout.buildDirectory
+
 tasks.register<Delete>("clean") {
     group = "build"
     description = "Deletes the root project build directory"
-    delete(rootProject.layout.buildDirectory)
+    delete(rootBuildDirectory)
 }

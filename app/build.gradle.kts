@@ -7,12 +7,24 @@ import com.android.build.api.dsl.ApplicationExtension
 import com.android.build.api.variant.ApplicationAndroidComponentsExtension
 
 plugins {
+    base
     alias(libs.plugins.android.application)
     //alias(libs.plugins.kotlin.android)
     alias(libs.plugins.ksp)
     alias(libs.plugins.google.services)
     alias(libs.plugins.firebase.crashlytics)
     id("com.google.android.gms.oss-licenses-plugin")
+}
+
+// CI/CD versioning
+val baseCode = 42
+val runNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 0
+
+val releaseVersionCode = baseCode + runNumber
+val releaseVersionName = "2.1.${6 + runNumber}($runNumber)"
+
+base {
+    archivesName.set("AFIExplorer-v$releaseVersionName")
 }
 
 extensions.configure<ApplicationExtension> {
@@ -24,14 +36,8 @@ extensions.configure<ApplicationExtension> {
         minSdk = 24
         targetSdk = 37
 
-        // 🤖 CI/CD Versioning
-        val baseCode = 42
-        val runNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 0
-
-        versionCode = baseCode + runNumber
-
-        val patchVersion = 6 + runNumber
-        versionName = "2.1.$patchVersion($runNumber)"
+        versionCode = releaseVersionCode
+        versionName = releaseVersionName
 
         vectorDrawables.useSupportLibrary = true
     }
@@ -105,27 +111,22 @@ extensions.configure<ApplicationAndroidComponentsExtension>("androidComponents")
     }
 }
 
-tasks.whenTaskAdded {
-    if (name == "bundleRelease") {
-        doLast {
-            val outputDir = file("${layout.buildDirectory.get()}/outputs/bundle/release")
+// Versioned release bundle
+val releaseBundleDirectory = layout.buildDirectory.dir("outputs/bundle/release")
 
-            val original = outputDir.listFiles()?.firstOrNull { it.name.endsWith(".aab") }
+tasks.register<Copy>("copyReleaseBundle") {
+    group = "build"
+    description = "Creates a versioned AFI Explorer release bundle"
 
-            if (original != null) {
-                val runNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 0
-                val versionCode = 42 + runNumber
-                val versionName = "2.1.${6 + runNumber}($runNumber)"
-
-                val renamed = File(
-                    outputDir,
-                    "AFIExplorer-v$versionName($versionCode)-release.aab"
-                )
-
-                original.renameTo(renamed)
-            }
-        }
+    from(releaseBundleDirectory) {
+        include("app-release.aab")
+        rename(
+            "app-release.aab",
+            "AFIExplorer-v$releaseVersionName($releaseVersionCode)-release.aab"
+        )
     }
+
+    into(releaseBundleDirectory)
 }
 
 dependencies {
